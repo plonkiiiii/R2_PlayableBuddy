@@ -1,0 +1,17 @@
+<Project>
+	<PropertyGroup>
+		<!-- Set this to where ever your ULTRAKILL folder is. -->
+		<ULTRAKILLPath>D:\SteamLibrary\steamapps\common\Risk of Rain 2</ULTRAKILLPath>
+		<PluginName>PlayableBuddy</PluginName>
+
+		<!-- You shouldn't need to touch these. If you do, ask me about it on discord @fredayddd321ewq -->
+		<ManagedPath>$(ULTRAKILLPath)\Risk of Rain 2_Data\Managed</ManagedPath>
+		<PluginPath>$(ULTRAKILLPath)\BepInEx\plugins</PluginPath>
+		<PluginPath2>C:\Users\borislav\AppData\Roaming\r2modmanPlus-local\RiskOfRain2\profiles\Default\BepInEx\plugins</PluginPath2>
+
+		<!-- This is the path where the DLL is copied too, if you have it in a different folder or something then add the name of that folder onto here. -->
+		<CopyPath>$(PluginPath2)\$(PluginName)</CopyPath>
+
+		<!-- <CustomPluginPath>$(PluginPath)\Plugin.dll or whatever</CustomPluginPath> -->
+	</PropertyGroup>
+</Project>
