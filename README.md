@@ -1,7 +1,7 @@
 # Install instructions:<br>
 <br>
 Step one:<br>
--Download .dll file from [Releases](https://github.com/plonkiiiii/WK_RebarGun/releases) page<br>
+-Download .dll file from [Releases](https://github.com/plonkiiiii/R2_PlayableBuddy/releases) page<br>
 Step two:<br>
 -Thunderstore Mod Manager / R2ModMan:<br>
 --Go into Settings, search "Import", click the setting and import the dll by selecting it in the file explorer popup<br>
