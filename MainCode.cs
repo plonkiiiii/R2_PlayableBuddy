@@ -248,7 +248,7 @@ namespace PlayableBuddy
                 def.bodyPrefab.GetComponent<NetworkIdentity>().localPlayerAuthority = true;
                 def.bodyPrefab.AddComponent<BuddyPatcher>();
                 def.bodyPrefab.GetComponent<CameraTargetParams>().cameraParams = ccp;
-                def.bodyPrefab.GetComponent<CharacterBody>().subtitleNameToken = "FRIENDUNIT_BODY_SUBTITLE";
+                def.bodyPrefab.GetComponent<CharacterBody>().subtitleNameToken = "Lost Companion";//"FRIENDUNIT_BODY_SUBTITLE";
                 def.bodyPrefab.GetComponent<ExpansionRequirementComponent>().requireEntitlementIfPlayerControlled = true;
                 foreach (GenericSkill skill in def.bodyPrefab.GetComponents<GenericSkill>())
                 {
