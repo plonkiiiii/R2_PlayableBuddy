@@ -559,6 +559,7 @@ namespace PlayableBuddy.Scripts
                 displaybod.transform.localPosition = new Vector3(0f, 2f, -1f);
                 def.displayPrefab = displaybod.transform.parent.gameObject;
                 itemDisplayPrefab = displaybod.transform.parent.gameObject;
+                displaybod.transform.parent.parent = prefabHolder.transform;
             }
         }
 

@@ -37,6 +37,8 @@ namespace PlayableBuddy
 
         public static SkinDef[] sdefs_dbg;
 
+        public static MainCode instance;
+
         public static T Fetch<T>(string path) where T : UnityEngine.Object
         {
             return Addressables.LoadAssetAsync<T>(path).WaitForCompletion();
@@ -49,6 +51,8 @@ namespace PlayableBuddy
 
         public void Awake()
         {
+            instance = this;
+
             SceneManager.sceneLoaded += OnSceneChange;
 
             bundle = AssetBundle.LoadFromStream(Assembly.GetExecutingAssembly().GetManifestResourceStream("PlayableBuddy.Bundle.plybud"));
@@ -92,11 +96,15 @@ namespace PlayableBuddy
 
         private static GameObject _mageLightingProj;
 
-
+        public static GameObject prefabHolder;
         public static void Setup()
         {
             if (def == null)
             {
+                prefabHolder = new("DO NOT ENABLE - PlayableBuddy Assets");
+                prefabHolder.transform.parent = instance.transform;
+                prefabHolder.SetActive(false);
+
                 //BodyIndex bindex = BodyCatalog.FindBodyIndex("FriendUnitBody");
                 GameObject body = Fetch<GameObject>("RoR2/DLC3/FriendUnit/FriendUnitBody.prefab");//BodyCatalog.GetBodyPrefab(bindex);
 
