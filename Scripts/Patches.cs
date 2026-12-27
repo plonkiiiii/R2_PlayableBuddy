@@ -228,7 +228,7 @@ namespace PlayableBuddy.Scripts
             s.attack.pushAwayForce = KineticAura.awayForceMagnitude;
             s.attack.hitBoxGroup = hitBoxGroup;
             s.attack.retriggerTimeout = KineticAura.refreshTime;
-            s.attack.damageType.damageSource = DamageSource.Primary;
+            s.attack.damageType.damageSource = DamageSource.Secondary;
             s.attack.isCrit = false;// s.RollCrit();
             s.currentMult = 1f;
             s.attack.procCoefficient = 1.5f;

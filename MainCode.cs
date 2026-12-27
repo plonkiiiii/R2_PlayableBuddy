@@ -1,18 +1,20 @@
 ﻿using BepInEx;
 using HarmonyLib;
-using UnityEngine; 
-using UnityEngine.SceneManagement;
-using RoR2;
-using UnityEngine.AddressableAssets;
-using System.Collections.Generic;
-using RoR2.ExpansionManagement;
-using RoR2.Skills;
-using UnityEngine.Networking;
-using static PlayableBuddy.SMPluginInfo;
-using R2API.Utils;
-using System.Reflection;
+using HG;
+using KinematicCharacterController;
 using PlayableBuddy.Scripts;
 using R2API;
+using R2API.Utils;
+using RoR2;
+using RoR2.ExpansionManagement;
+using RoR2.Skills;
+using System.Collections.Generic;
+using System.Reflection;
+using UnityEngine; 
+using UnityEngine.AddressableAssets;
+using UnityEngine.Networking;
+using UnityEngine.SceneManagement;
+using static PlayableBuddy.SMPluginInfo;
 
 namespace PlayableBuddy
 {
@@ -105,8 +107,8 @@ namespace PlayableBuddy
                 prefabHolder.transform.parent = instance.transform;
                 prefabHolder.SetActive(false);
 
-                //BodyIndex bindex = BodyCatalog.FindBodyIndex("FriendUnitBody");
-                GameObject body = Fetch<GameObject>("RoR2/DLC3/FriendUnit/FriendUnitBody.prefab");//BodyCatalog.GetBodyPrefab(bindex);
+                GameObject body = Instantiate(Fetch<GameObject>("RoR2/DLC3/FriendUnit/FriendUnitBody.prefab"), prefabHolder.transform);
+                body.name = "PlayableFriendUnitBody";
 
                 defaultFamilies = new List<SkillFamily>()
                     {
@@ -204,6 +206,47 @@ namespace PlayableBuddy
 
                 ContentAddition.AddEntityState(typeof(KineticAuraImpactV2), out bool wasAdded);
 
+                if (body.TryGetComponent<CharacterBody>(out CharacterBody cb))
+                {
+                    body.GetComponent<KinematicCharacterMotor>().playerCharacter = true;
+                    Destroy(body.GetComponent<GenericInteraction>());
+                    Destroy(body.GetComponent<Highlight>());
+                    Destroy(body.GetComponent<FriendUnitController>());
+                    ModelLocator locator = body.GetComponent<ModelLocator>();
+                    body.AddComponent<BuddyScaler>().body = cb;
+                    locator.modelTransform.localScale = Vector3.one * 0.5f;
+                    locator.modelTransform.Find("root/base/VFX/Damage Field").localScale = Vector3.one * 0.5f;
+                    locator.modelTransform.Find("root/base/VFX/Zappies").localScale = Vector3.one * 0.5f;
+                    locator.modelTransform.Find("root/base/VFX/Particles").localScale = Vector3.one * 0.5f;
+                    locator.modelTransform.Find("root/base/VFX/Trail").localScale = Vector3.one * 0.5f;
+                    locator.modelTransform.Find("root/base/VFX/Aura").localScale = Vector3.one * 0.5f;
+                    locator.modelTransform.Find("root/base/InteractableCollider").gameObject.SetActive(false);
+                    locator.modelTransform.GetComponent<HitBoxGroup>().hitBoxes[0].transform.localScale *= 3;
+                    locator.modelTransform.GetComponent<HitBoxGroup>().hitBoxes[0].transform.localPosition = Vector3.down;
+                    cb.baseMoveSpeed = 7;
+                    cb.baseMaxHealth = 150;
+                    cb.levelMaxHealth = 40;
+                    cb.baseAcceleration = 24;
+                    cb.baseJumpPower = 20;
+                    cb.baseRegen = 2.5f;
+                    cb.levelRegen = 0.5f;
+                    cb.baseDamage = 10;
+                    cb.levelDamage = 2f;
+                    cb.bodyFlags = CharacterBody.BodyFlags.SprintAnyDirection | CharacterBody.BodyFlags.ImmuneToExecutes;
+                    body.GetComponent<SpecialObjectAttributes>().behavioursToDisable.Clear();
+                    CharacterMotor motor = body.GetComponent<CharacterMotor>();
+                    motor.airControl = 0.25f;
+                    motor.disableAirControlUntilCollision = false;
+                }
+                body.EnsureComponent<KeyItemSlot>();
+                foreach (EntityStateMachine mach in body.GetComponents<EntityStateMachine>())
+                {
+                    if (mach.customName == "Body")
+                    {
+                        body.GetComponent<SkillLocator>().utility.stateMachine = mach;
+                    }
+                }
+
                 //Make SurvivorDef
 
                 def = new SurvivorDef();
@@ -227,10 +270,10 @@ namespace PlayableBuddy
                 ccp.data.wallCushion.value = 0.1f;
                 ccp.data.wallCushion.alpha = 0;
 
-                ccp.data.pivotVerticalOffset.value = 1.37f;
+                ccp.data.pivotVerticalOffset.value = 1.5f;
                 ccp.data.pivotVerticalOffset.alpha = 1;
 
-                ccp.data.idealLocalCameraPos.value = new Vector3(0,0,-10f);
+                ccp.data.idealLocalCameraPos.value = new Vector3(0,0,-7f);
                 ccp.data.idealLocalCameraPos.alpha = 1;
 
                 ccp.data.fov.value = 0;
@@ -239,14 +282,8 @@ namespace PlayableBuddy
                 ccp.data.isFirstPerson.value = false;
                 ccp.data.isFirstPerson.alpha = 0;
 
-                ccp.minPitch = -70f;
-                ccp.maxPitch = 70f;
-                ccp.wallCushion = 0.1f;
-                ccp.pivotVerticalOffset = 1.37f;
-                ccp.standardLocalCameraPos = new Vector3(0, 0, -10f);
                 def.bodyPrefab.GetComponent<CharacterBody>().preferredPodPrefab = Fetch<GameObject>("RoR2/Base/Toolbot/RoboCratePod.prefab");//BodyCatalog.GetBodyPrefab(BodyCatalog.FindBodyIndex("ToolbotBody")).GetComponent<CharacterBody>().preferredPodPrefab;
                 def.bodyPrefab.GetComponent<NetworkIdentity>().localPlayerAuthority = true;
-                def.bodyPrefab.AddComponent<BuddyPatcher>();
                 def.bodyPrefab.GetComponent<CameraTargetParams>().cameraParams = ccp;
                 def.bodyPrefab.GetComponent<CharacterBody>().subtitleNameToken = "Lost Companion";//"FRIENDUNIT_BODY_SUBTITLE";
                 def.bodyPrefab.GetComponent<ExpansionRequirementComponent>().requireEntitlementIfPlayerControlled = true;
@@ -292,26 +329,48 @@ namespace PlayableBuddy
 
                 //Skin
 
-                SkinDef skdef = Fetch<SkinDef>("RoR2/DLC3/FriendUnit/skinFriendUnitBodyDefault.asset");// SkinCatalog.GetBodySkinDef(BodyCatalog.FindBodyIndex("FriendUnitBody"), 0);
+                SkinDef skdef = Instantiate(Fetch<SkinDef>("RoR2/DLC3/FriendUnit/skinFriendUnitBodyDefault.asset"));// SkinCatalog.GetBodySkinDef(BodyCatalog.FindBodyIndex("FriendUnitBody"), 0);
 
-                SkinDefParams sdp = skdef.skinDefParamsAddress.LoadAssetAsync().WaitForCompletion();
+                SkinDefParams sdp = Instantiate(skdef.skinDefParamsAddress.LoadAssetAsync().WaitForCompletion());
 
-                SkinDef skdef2 = ScriptableObject.Instantiate(skdef);
+                SkinDef skdef2 = Instantiate(skdef);
 
-                SkinDefParams sdp2 = ScriptableObject.Instantiate(skdef2.skinDefParamsAddress.LoadAssetAsync().WaitForCompletion());
+                SkinDefParams sdp2 = Instantiate(skdef2.skinDefParamsAddress.LoadAssetAsync().WaitForCompletion());
 
+                skdef.rootObject = body.transform.Find("ModelBase/mdlDefectiveUnit (1)").gameObject;
+                skdef2.rootObject = body.transform.Find("ModelBase/mdlDefectiveUnit (1)").gameObject;
+
+                skdef.skinDefParams = sdp;
+                skdef.skinDefParamsAddress = new AssetReferenceT<SkinDefParams>("");
+                skdef2.skinDefParams = sdp2;
+                skdef2.skinDefParamsAddress = new AssetReferenceT<SkinDefParams>("");
+
+                Transform modelBase = body.transform.Find("ModelBase/mdlDefectiveUnit (1)");
+
+                sdp.meshReplacements[0].renderer = modelBase.Find("mesh_Body").GetComponent<Renderer>();
+                sdp.meshReplacements[1].renderer = modelBase.Find("mesh_Eye").GetComponent<Renderer>();
+                sdp.meshReplacements[2].renderer = modelBase.Find("root/base/eye01/eye02/eye03/eye04/Crack").GetComponent<Renderer>();
+                sdp2.meshReplacements = sdp.meshReplacements;
+
+                sdp.lightReplacements[0].light = modelBase.Find("root/base/eye01/eye02/eye03/eye04/Point Light (6)").GetComponent<Light>();
+                sdp2.lightReplacements[0].light = sdp.lightReplacements[0].light;
+
+                sdp.rendererInfos[0].renderer = modelBase.Find("mesh_Body").GetComponent<Renderer>();
+                sdp.rendererInfos[1].renderer = modelBase.Find("mesh_Eye").GetComponent<Renderer>();
+                sdp.rendererInfos[2].renderer = modelBase.Find("root/base/eye01/eye02/eye03/eye04/Crack").GetComponent<Renderer>();
+                
+                sdp2.rendererInfos[0].renderer = modelBase.Find("mesh_Body").GetComponent<Renderer>();
+                sdp2.rendererInfos[1].renderer = modelBase.Find("mesh_Eye").GetComponent<Renderer>();
+                sdp2.rendererInfos[2].renderer = modelBase.Find("root/base/eye01/eye02/eye03/eye04/Crack").GetComponent<Renderer>();
 
                 SkinDefParams.GameObjectActivation act1 = new SkinDefParams.GameObjectActivation();
-                act1.gameObject = body.transform.Find("ModelBase/mdlDefectiveUnit (1)/root/base/eye01/eye02/eye03/eye04/deadHeart").gameObject;
+                act1.gameObject = modelBase.Find("root/base/eye01/eye02/eye03/eye04/deadHeart").gameObject;
                 act1.shouldActivate = true;
                 SkinDefParams.GameObjectActivation act2 = new SkinDefParams.GameObjectActivation();
-                act2.gameObject = body.transform.Find("ModelBase/mdlDefectiveUnit (1)/root/base/eye01/eye02/eye03/eye04/Crack").gameObject;
+                act2.gameObject = modelBase.Find("root/base/eye01/eye02/eye03/eye04/Crack").gameObject;
                 act2.shouldActivate = true;
 
                 sdp.gameObjectActivations = new SkinDefParams.GameObjectActivation[] { act1, act2 };    
-
-                skdef2.skinDefParams = sdp2;
-                skdef2.skinDefParamsAddress = new AssetReferenceT<SkinDefParams>("");
 
                 SkinDefParams dusp = Fetch<SkinDef>("RoR2/DLC3/DefectiveUnit/skinDefectiveUnitBodyDefault.asset").skinDefParamsAddress.LoadAssetAsync().WaitForCompletion();// SkinCatalog.GetBodySkinDef(BodyCatalog.FindBodyIndex("DefectiveUnitBody"), 0).skinDefParamsAddress.LoadAssetAsync().WaitForCompletion();
                 sdp2.lightReplacements[0].defaultColor = dusp.lightReplacements[0].defaultColor;
@@ -321,16 +380,18 @@ namespace PlayableBuddy
                 }
 
                 SkinDefParams.GameObjectActivation act3 = new SkinDefParams.GameObjectActivation();
-                act3.gameObject = body.transform.Find("ModelBase/mdlDefectiveUnit (1)/root/base/eye01/eye02/eye03/eye04/deadHeart").gameObject;
+                act3.gameObject = modelBase.Find("root/base/eye01/eye02/eye03/eye04/deadHeart").gameObject;
                 act3.shouldActivate = false;
                 SkinDefParams.GameObjectActivation act4 = new SkinDefParams.GameObjectActivation();
-                act4.gameObject = body.transform.Find("ModelBase/mdlDefectiveUnit (1)/root/base/eye01/eye02/eye03/eye04/Crack").gameObject;
+                act4.gameObject = modelBase.Find("root/base/eye01/eye02/eye03/eye04/Crack").gameObject;
                 act4.shouldActivate = false;
 
                 sdp2.gameObjectActivations = new SkinDefParams.GameObjectActivation[] {act3, act4};
 
                 //other stuff
                 SkinDef[] list = new SkinDef[] { skdef, skdef2 };
+                sdefs_dbg = list;
+                body.GetComponentInChildren<ModelSkinController>().skins = new SkinDef[0];
 
                 skdef.nameToken = "Default";
                 skdef.name = "Default";
@@ -340,7 +401,10 @@ namespace PlayableBuddy
                 skdef.icon = FetchFromBundle<Sprite>("swatch1.png");
                 skdef2.icon = FetchFromBundle<Sprite>("swatch2.png");
 
+                R2API.Skins.AddSkinToCharacter(body, skdef);
                 R2API.Skins.AddSkinToCharacter(body, skdef2);
+
+                ContentAddition.AddBody(body);
 
                 ContentAddition.AddSurvivorDef(getdef());
             }
