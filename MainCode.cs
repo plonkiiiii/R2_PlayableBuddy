@@ -15,17 +15,19 @@ using UnityEngine.AddressableAssets;
 using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using static PlayableBuddy.SMPluginInfo;
+using static PlayableBuddy.Scripts.Localization;
 
 namespace PlayableBuddy
 {
     public static class SMPluginInfo
     {
-        public const string guid = "plonk.playableBuddy", modName = "Playable BestBuddy", ver = "0.0.2";
+        public const string guid = "plonk.playableBuddy", modName = "Playable BestBuddy", ver = "0.0.4";
     }
 
     [BepInDependency("com.bepis.r2api", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("com.bepis.r2api.skins", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("com.bepis.r2api.content_management", BepInDependency.DependencyFlags.HardDependency)]
+    [BepInDependency("com.bepis.r2api.language", BepInDependency.DependencyFlags.HardDependency)]
     [BepInPlugin(guid, modName, ver)]
     [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.EveryoneNeedSameModVersion)]
     public class MainCode : BaseUnityPlugin
@@ -251,11 +253,11 @@ namespace PlayableBuddy
 
                 def = new SurvivorDef();
                 def.bodyPrefab = body;
-                def.displayNameToken = "FRIENDUNIT_BODY_NAME";
-                def.cachedName = "FRIENDUNIT_BODY_NAME";
-                def.descriptionToken = "Agile melee survivor that rams itself into enemies.";
-                def.outroFlavorToken = "...and so he left, in search of a friend.";
-                def.mainEndingEscapeFailureFlavorToken = "...and so he vanished, having never found a buddy.";
+                def.displayNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_NAME";
+                def.cachedName = "EVED_PLAYABLE_FRIENDUNIT_BODY_NAME";
+                def.descriptionToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_DESCRIPTION";
+                def.outroFlavorToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_OUTRO_FLAVOUR";
+                def.mainEndingEscapeFailureFlavorToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_OUTRO_FAIL";
                 def.desiredSortPosition = 22;
 
                 def.displayPrefab = Fetch<GameObject>("RoR2/Base/Commando/CommandoDisplay.prefab");
@@ -285,7 +287,7 @@ namespace PlayableBuddy
                 def.bodyPrefab.GetComponent<CharacterBody>().preferredPodPrefab = Fetch<GameObject>("RoR2/Base/Toolbot/RoboCratePod.prefab");//BodyCatalog.GetBodyPrefab(BodyCatalog.FindBodyIndex("ToolbotBody")).GetComponent<CharacterBody>().preferredPodPrefab;
                 def.bodyPrefab.GetComponent<NetworkIdentity>().localPlayerAuthority = true;
                 def.bodyPrefab.GetComponent<CameraTargetParams>().cameraParams = ccp;
-                def.bodyPrefab.GetComponent<CharacterBody>().subtitleNameToken = "Lost Companion";//"FRIENDUNIT_BODY_SUBTITLE";
+                def.bodyPrefab.GetComponent<CharacterBody>().subtitleNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_BOSS_SUB";//"FRIENDUNIT_BODY_SUBTITLE";
                 def.bodyPrefab.GetComponent<ExpansionRequirementComponent>().requireEntitlementIfPlayerControlled = true;
                 foreach (GenericSkill skill in def.bodyPrefab.GetComponents<GenericSkill>())
                 {
@@ -295,33 +297,34 @@ namespace PlayableBuddy
                             switch (var.skillDef.skillNameToken)
                             {
                                 case "":
-                                    var.skillDef.skillNameToken = "Charge";
+                                    var.skillDef.skillNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_PRIMARY";
                                     var.skillDef.keywordTokens = new string[] { "KEYWORD_HEAVY", "KEYWORD_AGILE" };
-                                    var.skillDef.skillDescriptionToken = "<style=cIsUtility>Heavy</style>. <style=cIsUtility>Agile</style>. Charge forward for <style=cIsDamage>400% damage</style>. <style=cIsDamage>Hold</style> to use.";
+                                    
+                                    var.skillDef.skillDescriptionToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_PRIMARY_DESC";
                                     break;
                                 case "MAGE_SECONDARY_LIGHTNING_NAME":
-                                    var.skillDef.skillNameToken = "Invalidate";
+                                    var.skillDef.skillNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY";
                                     var.skillDef.keywordTokens = new string[] { "KEYWORD_STUNNING" };
-                                    var.skillDef.skillDescriptionToken = "<style=cIsDamage>Stunning</style>. Charge up and fire an <style=cIsDamage>exploding</style> ball of energy for <style=cIsDamage>400%-2000% damage</style>.";
+                                    var.skillDef.skillDescriptionToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY_DESC";
                                     break;
                                 case "LOADER_SPECIAL_NAME":
-                                    var.skillDef.skillNameToken = "Electrified Probe";
-                                    var.skillDef.skillDescriptionToken = "Deploy a floating probe that <style=cIsDamage>zaps</style> up to <style=cIsDamage>6</style> nearby enemies for <style=cIsDamage>100% damage</style>.";
+                                    var.skillDef.skillNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_UTILITY";
+                                    var.skillDef.skillDescriptionToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_UTILITY_DESC";
                                     break;
                                 case "LOADER_SPECIAL_ALT_NAME":
-                                    var.skillDef.skillNameToken = "Slam";
+                                    var.skillDef.skillNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL";
                                     var.skillDef.keywordTokens = new string[] { "KEYWORD_STUNNING" };
-                                    var.skillDef.skillDescriptionToken = "<style=cIsDamage>Stunning</style>. Slam onto the ground for <style=cIsDamage>1000% damage</style>.";
+                                    var.skillDef.skillDescriptionToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL_DESC";
                                     break;
                                 case "TREEBOT_UTILITY_NAME":
-                                    var.skillDef.skillNameToken = "Sonic Boom";
+                                    var.skillDef.skillNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_UTILITY_ALT";
                                     var.skillDef.keywordTokens = new string[] { "KEYWORD_WEAK" };
-                                    var.skillDef.skillDescriptionToken = "<style=cIsDamage>Weaken</style>. Fire a <style=cIsUtility>Sonic Boom</style> that pushes you forwards.";
+                                    var.skillDef.skillDescriptionToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_UTILITY_ALT_DESC";
                                     break;
                                 case "CHEF_SPECIAL_NAME":
-                                    var.skillDef.skillNameToken = "Shock";
+                                    var.skillDef.skillNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY_ALT";
                                     var.skillDef.keywordTokens = new string[] { "KEYWORD_WEAK" };
-                                    var.skillDef.skillDescriptionToken = "<style=cIsDamage>Weaken</style>. Fire shocking orbs in quick succession, dealing <style=cIsDamage>7x250% damage</style>.";
+                                    var.skillDef.skillDescriptionToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY_ALT_DESC";
                                     break;
                             }
                         }
@@ -407,6 +410,11 @@ namespace PlayableBuddy
                 ContentAddition.AddBody(body);
 
                 ContentAddition.AddSurvivorDef(getdef());
+
+                foreach (KeyValuePair<string, string> token in localization)
+                {
+                    R2API.LanguageAPI.Add(token.Key, token.Value);
+                }
             }
             candoshit = true;
         }
