@@ -13,7 +13,7 @@ namespace PlayableBuddy.Scripts
             {
                 if (mach.customName == "Body")
                 {
-                    GetComponent<SkillLocator>().utility.stateMachine = smach;
+                    GetComponent<SkillLocator>().utility.stateMachine = mach;
                 }
             }
             GetComponent<SpecialObjectAttributes>().behavioursToDisable.Clear();
