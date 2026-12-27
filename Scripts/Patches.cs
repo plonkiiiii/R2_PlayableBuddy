@@ -408,7 +408,7 @@ namespace PlayableBuddy.Scripts
                     damage = s.damageStat * Glaze.damageCoefficient,
                     force = 0f,
                     crit = s.RollCrit(),
-                    damageTypeOverride = new DamageTypeCombo?(new DamageTypeCombo(flag?DamageType.WeakOnHit:DamageType.Generic, DamageTypeExtended.Electrical, DamageSource.Primary)),
+                    damageTypeOverride = new DamageTypeCombo?(new DamageTypeCombo(flag?DamageType.WeakOnHit:DamageType.Generic, DamageTypeExtended.Electrical, DamageSource.Secondary)),
                 };
                 //s.ModifyProjectileInfo(ref fireProjectileInfo);
                 ProjectileManager.instance.FireProjectile(fireProjectileInfo);
