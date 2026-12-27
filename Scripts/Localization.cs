@@ -17,7 +17,7 @@ namespace PlayableBuddy.Scripts
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY", "Invalidate" },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY_DESC", "<style=cIsDamage>Stunning</style>. Charge up and fire an <style=cIsDamage>exploding</style> ball of energy for <style=cIsDamage>400%-2000% damage</style>." },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY_ALT", "Shock" },
-            { "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY_ALT_DESC", "<style=cIsDamage>Weaken</style>. Fire shocking orbs in quick succession, dealing <style=cIsDamage>7x250% damage</style>." },
+            { "EVED_PLAYABLE_FRIENDUNIT_BODY_SECONDARY_ALT_DESC", "<style=cIsDamage>Weaken</style>. Fire shocking orbs in quick succession, dealing <style=cIsDamage>7x150% damage</style>." },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_UTILITY", "Electrified Probe" },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_UTILITY_DESC", "Deploy a floating probe that <style=cIsDamage>zaps</style> up to <style=cIsDamage>6</style> nearby enemies for <style=cIsDamage>100% damage</style>." },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_UTILITY_ALT", "Sonic Boom" },

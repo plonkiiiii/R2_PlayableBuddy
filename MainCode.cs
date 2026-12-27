@@ -21,7 +21,7 @@ namespace PlayableBuddy
 {
     public static class SMPluginInfo
     {
-        public const string guid = "plonk.playableBuddy", modName = "Playable BestBuddy", ver = "0.0.4";
+        public const string guid = "plonk.playableBuddy", modName = "Playable BestBuddy", ver = "0.0.6";
     }
 
     [BepInDependency("com.bepis.r2api", BepInDependency.DependencyFlags.HardDependency)]
@@ -111,6 +111,8 @@ namespace PlayableBuddy
 
                 GameObject body = Instantiate(Fetch<GameObject>("RoR2/DLC3/FriendUnit/FriendUnitBody.prefab"), prefabHolder.transform);
                 body.name = "PlayableFriendUnitBody";
+
+                body.GetComponent<EntityStateMachine>().initialStateType.typeName = "EntityStates.SpawnTeleporterState";
 
                 defaultFamilies = new List<SkillFamily>()
                     {

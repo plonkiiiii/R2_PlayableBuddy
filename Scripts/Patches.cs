@@ -282,7 +282,7 @@ namespace PlayableBuddy.Scripts
             s.idealDirection = Vector3.MoveTowards(s.idealDirection, s.inputBank.aimDirection.normalized, s.GetDeltaTime() * 5);
             return false;
         }
-        [HarmonyPrefix, HarmonyPatch(typeof(EntityStateMachine), nameof(EntityStateMachine.Awake))]
+        /*[HarmonyPrefix, HarmonyPatch(typeof(EntityStateMachine), nameof(EntityStateMachine.Awake))]
         public static void ESMPatch1(EntityStateMachine __instance)
         {
             if (__instance.TryGetComponent<CharacterBody>(out CharacterBody body))
@@ -295,7 +295,7 @@ namespace PlayableBuddy.Scripts
                     }
                 }
             }
-        }
+        }*/
 
         [HarmonyPrefix, HarmonyPatch(typeof(BaseThrowBombState), nameof(BaseThrowBombState.Fire))]
         public static void BtbsPatch1(BaseThrowBombState __instance)
@@ -405,7 +405,7 @@ namespace PlayableBuddy.Scripts
                     position = s.GetAimRay().origin,
                     rotation = Util.QuaternionSafeLookRotation(forward),
                     owner = s.gameObject,
-                    damage = s.damageStat * Glaze.damageCoefficient,
+                    damage = s.damageStat * Buddy.damageCoefficient,
                     force = 0f,
                     crit = s.RollCrit(),
                     damageTypeOverride = new DamageTypeCombo?(new DamageTypeCombo(flag?DamageType.WeakOnHit:DamageType.Generic, DamageTypeExtended.Electrical, DamageSource.Secondary)),
