@@ -16,6 +16,7 @@ using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using static PlayableBuddy.SMPluginInfo;
 using static PlayableBuddy.Scripts.Localization;
+using PlayableBuddy.Scripts.EntityStates;
 
 namespace PlayableBuddy
 {
@@ -171,12 +172,51 @@ namespace PlayableBuddy
                 GenericSkill skillspec = body.AddComponent<GenericSkill>();
 
                 SkillDef sdef3 = ScriptableObject.Instantiate(loaderSloc.special.skillFamily.variants[1].skillDef);
+                SkillDef sdef4 = new();
+                sdef4.skillNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL_ALT";
+                sdef4.skillDescriptionToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL_ALT_DESC";
+                sdef4.activationState._typeName = typeof(SacrificeSpecial).FullName;
+                sdef4.activationState._stateType = typeof(SacrificeSpecial);
+                sdef4.activationStateMachineName = "Special";
+                sdef4.attackSpeedBuffsRestockSpeed = false;
+                sdef4.autoHandleLuminousShot = true;
+                sdef4.baseMaxStock = 1;
+                sdef4.baseRechargeInterval = 30;
+                sdef4.beginSkillCooldownOnSkillEnd = true;
+                sdef4.canceledFromSprinting = false;
+                sdef4.cancelSprintingOnActivation = false;
+                sdef4.dontAllowPastMaxStocks = true;
+                sdef4.forceSprintDuringState = true;
+                sdef4.fullRestockOnAssign = false;
+                sdef4.hideCooldown = false;
+                sdef4.hideStockCount = false;
+                sdef4.interruptPriority = EntityStates.InterruptPriority.PrioritySkill;
+                sdef4.isCombatSkill = true;
+                sdef4.isCooldownBlockedUntilManuallyReset = false;
+                sdef4.keywordTokens = new[] { "KEYWORD_STUNNING", "KEYWORD_PERCENT_HP" };
+                sdef4.mustKeyPress = true;
+                sdef4.rechargeStock = 1;
+                sdef4.requiredStock = 1;
+                sdef4.resetCooldownTimerOnUse = false;
+                sdef4.stockToConsume = 1;
+                sdef4.suppressSkillActivation = false;
+                sdef4.triggeredByPressRelease = false;
+
+                EntityStateMachine sesm = body.AddComponent<EntityStateMachine>();
+                sesm.customName = "Special";
+                sesm.mainStateType._stateType = typeof(EntityStates.BaseState);
+                sesm.mainStateType._typeName = typeof(EntityStates.BaseState).FullName;
+                sesm.initialStateType._stateType = typeof(EntityStates.BaseState);
+                sesm.initialStateType._typeName = typeof(EntityStates.BaseState).FullName;
+
                 SkillFamily sfam3 = ScriptableObject.Instantiate(loaderSloc.special.skillFamily);
                 SkillFamily.Variant svar3 = new SkillFamily.Variant(); svar3.skillDef = sdef3;
-                sfam3.variants = new SkillFamily.Variant[] { svar3 };
+                SkillFamily.Variant svar4 = new SkillFamily.Variant(); svar4.skillDef = sdef4;
+                sfam3.variants = new SkillFamily.Variant[] { svar3, svar4 };
                 sfam3.defaultVariantIndex = 0;
                 ((UnityEngine.Object)sfam3).name = "FriendUnit_Special_Family";
                 sdef3.icon = FetchFromBundle<Sprite>("4.png");
+                sdef4.icon = FetchFromBundle<Sprite>("4a.png");
 
                 sloc.special = skillspec;
 
@@ -209,6 +249,7 @@ namespace PlayableBuddy
                 ContentAddition.AddSkillFamily(sfam3);
 
                 ContentAddition.AddEntityState(typeof(KineticAuraImpactV2), out bool wasAdded);
+                ContentAddition.AddEntityState(typeof(SacrificeSpecial), out bool wasAdded1);
 
                 if (body.TryGetComponent<CharacterBody>(out CharacterBody cb))
                 {
