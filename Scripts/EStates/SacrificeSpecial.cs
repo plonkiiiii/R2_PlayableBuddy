@@ -21,7 +21,7 @@ namespace PlayableBuddy.Scripts.EStates
 
         public static float miniBlastDamage = 3f, miniBlastForce = 3f, miniBlastPC = 0.5f;
 
-        public static float healthLoss = 0.4f;
+        public static float healthLoss = 0.5f;
 
         public static CharacterMotor.WalkSpeedPenaltyModifier modifier = new()
         {
@@ -61,7 +61,7 @@ namespace PlayableBuddy.Scripts.EStates
                 effectData.scale = 0.5f;
                 EffectManager.SpawnEffect(Detonate.chargeEffectPrefab, effectData, false);
             }
-            Util.PlaySound("Play_defectiveUnit_jump", base.gameObject);
+            Util.PlaySound("Play_vagrant_attack2_charge", base.gameObject);
             effecttime = 1f;
         }
 
@@ -91,7 +91,7 @@ namespace PlayableBuddy.Scripts.EStates
                 blastAttack.teamIndex = characterBody.teamComponent.teamIndex;
                 blastAttack.Fire();
             }
-            Util.PlaySound(EntityStates.VagrantNovaItem.DetonateState.explosionSound, base.gameObject);
+            Util.PlaySound("Play_item_proc_vagrantNova_explode", base.gameObject);
         }
 
         public override void OnEnter()
@@ -101,10 +101,6 @@ namespace PlayableBuddy.Scripts.EStates
             active = true;
             activatorSkillSlot.isCooldownBlocked = true;
             DoChargeEffect();
-            if (isAuthority)
-            {
-                healthComponent.AddBarrier(healthComponent.fullBarrier * 0.5f);
-            }
             characterMotor.AddWalkSpeedPenalty(modifier);
             if (isAuthority)
             {
@@ -113,6 +109,7 @@ namespace PlayableBuddy.Scripts.EStates
                 skillLocator.utility.ResetStock();
                 skillLocator.special.rechargeStopwatch = 0f;
             }
+            Util.PlaySound("Play_vagrant_R_charge", base.gameObject);
         }
 
         public override void OnExit()

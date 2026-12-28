@@ -17,6 +17,8 @@ using UnityEngine.SceneManagement;
 using static PlayableBuddy.SMPluginInfo;
 using static PlayableBuddy.Scripts.Localization;
 using PlayableBuddy.Scripts.EStates;
+using System.Linq;
+using RoR2.WwiseUtils;
 
 namespace PlayableBuddy
 {
@@ -29,6 +31,8 @@ namespace PlayableBuddy
     [BepInDependency("com.bepis.r2api.skins", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("com.bepis.r2api.content_management", BepInDependency.DependencyFlags.HardDependency)]
     [BepInDependency("com.bepis.r2api.language", BepInDependency.DependencyFlags.HardDependency)]
+    [BepInDependency("com.bepis.r2api.prefab", BepInDependency.DependencyFlags.HardDependency)]
+    [BepInDependency("com.bepis.r2api.sound", BepInDependency.DependencyFlags.HardDependency)]
     [BepInPlugin(guid, modName, ver)]
     [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.EveryoneNeedSameModVersion)]
     public class MainCode : BaseUnityPlugin
@@ -109,8 +113,7 @@ namespace PlayableBuddy
                 prefabHolder = new("DO NOT ENABLE - PlayableBuddy Assets");
                 prefabHolder.transform.parent = instance.transform;
                 prefabHolder.SetActive(false);
-
-                GameObject body = Instantiate(Fetch<GameObject>("RoR2/DLC3/FriendUnit/FriendUnitBody.prefab"), prefabHolder.transform);
+                GameObject body = R2API.PrefabAPI.InstantiateClone(Fetch<GameObject>("RoR2/DLC3/FriendUnit/FriendUnitBody.prefab"), "PlayableFriendUnitBody");
                 body.name = "PlayableFriendUnitBody";
 
                 body.GetComponent<EntityStateMachine>().initialStateType.typeName = "EntityStates.SpawnTeleporterState";
@@ -204,10 +207,14 @@ namespace PlayableBuddy
 
                 EntityStateMachine sesm = body.AddComponent<EntityStateMachine>();
                 sesm.customName = "Special";
-                sesm.mainStateType._stateType = typeof(EntityStates.BaseState);
-                sesm.mainStateType._typeName = typeof(EntityStates.BaseState).FullName;
-                sesm.initialStateType._stateType = typeof(EntityStates.BaseState);
-                sesm.initialStateType._typeName = typeof(EntityStates.BaseState).FullName;
+                sesm.mainStateType._stateType = typeof(EntityStates.Idle);
+                sesm.mainStateType._typeName = typeof(EntityStates.Idle).FullName;
+                sesm.initialStateType._stateType = typeof(EntityStates.Idle);
+                sesm.initialStateType._typeName = typeof(EntityStates.Idle).FullName;
+                NetworkStateMachine nsm = body.GetComponent<NetworkStateMachine>();
+                List<EntityStateMachine> sms = nsm.stateMachines.ToList();
+                sms.Add(sesm);
+                nsm.stateMachines = sms.ToArray();
 
                 SkillFamily sfam3 = ScriptableObject.Instantiate(loaderSloc.special.skillFamily);
                 SkillFamily.Variant svar3 = new SkillFamily.Variant(); svar3.skillDef = sdef3;
@@ -238,19 +245,19 @@ namespace PlayableBuddy
                 sloc.special._skillFamily = newFamilies[2];
                 sloc.special.skillName = newFamilies[2].variants[0].skillDef.skillName;
 
-                ContentAddition.AddSkillDef(sdef);
-                ContentAddition.AddSkillDef(sdefa);
-                ContentAddition.AddSkillDef(sdef2);
-                ContentAddition.AddSkillDef(sdef2a);
-                ContentAddition.AddSkillDef(sdef3);
-                ContentAddition.AddSkillDef(sdef4);
+                ContentAddition.AddSkillDef(sdef); // utility 
+                ContentAddition.AddSkillDef(sdefa); // utility alt
+                ContentAddition.AddSkillDef(sdef2); // secondary
+                ContentAddition.AddSkillDef(sdef2a); // secondary alt
+                ContentAddition.AddSkillDef(sdef3); // special
+                ContentAddition.AddSkillDef(sdef4); // special alt
 
-                ContentAddition.AddSkillFamily(sfam2);
-                ContentAddition.AddSkillFamily(sfam);
-                ContentAddition.AddSkillFamily(sfam3);
+                ContentAddition.AddSkillFamily(sfam2); // secondary
+                ContentAddition.AddSkillFamily(sfam); // utility
+                ContentAddition.AddSkillFamily(sfam3); // special
 
-                ContentAddition.AddEntityState(typeof(KineticAuraImpactV2), out bool wasAdded);
-                ContentAddition.AddEntityState(typeof(SacrificeSpecial), out bool wasAdded1);
+                ContentAddition.AddEntityState(typeof(KineticAuraImpactV2), out bool wasAdded); // primary
+                ContentAddition.AddEntityState(typeof(SacrificeSpecial), out bool wasAdded1); // spec alt
 
                 if (body.TryGetComponent<CharacterBody>(out CharacterBody cb))
                 {
@@ -328,12 +335,12 @@ namespace PlayableBuddy
                 ccp.data.isFirstPerson.value = false;
                 ccp.data.isFirstPerson.alpha = 0;
 
-                def.bodyPrefab.GetComponent<CharacterBody>().preferredPodPrefab = Fetch<GameObject>("RoR2/Base/Toolbot/RoboCratePod.prefab");//BodyCatalog.GetBodyPrefab(BodyCatalog.FindBodyIndex("ToolbotBody")).GetComponent<CharacterBody>().preferredPodPrefab;
-                def.bodyPrefab.GetComponent<NetworkIdentity>().localPlayerAuthority = true;
-                def.bodyPrefab.GetComponent<CameraTargetParams>().cameraParams = ccp;
-                def.bodyPrefab.GetComponent<CharacterBody>().subtitleNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_BOSS_SUB";//"FRIENDUNIT_BODY_SUBTITLE";
-                def.bodyPrefab.GetComponent<ExpansionRequirementComponent>().requireEntitlementIfPlayerControlled = true;
-                foreach (GenericSkill skill in def.bodyPrefab.GetComponents<GenericSkill>())
+                body.GetComponent<CharacterBody>().preferredPodPrefab = Fetch<GameObject>("RoR2/Base/Toolbot/RoboCratePod.prefab");//BodyCatalog.GetBodyPrefab(BodyCatalog.FindBodyIndex("ToolbotBody")).GetComponent<CharacterBody>().preferredPodPrefab;
+                body.GetComponent<NetworkIdentity>().localPlayerAuthority = true;
+                body.GetComponent<CameraTargetParams>().cameraParams = ccp;
+                body.GetComponent<CharacterBody>().subtitleNameToken = "EVED_PLAYABLE_FRIENDUNIT_BODY_BOSS_SUB";//"FRIENDUNIT_BODY_SUBTITLE";
+                body.GetComponent<ExpansionRequirementComponent>().requireEntitlementIfPlayerControlled = true;
+                foreach (GenericSkill skill in body.GetComponents<GenericSkill>())
                 {
                     if (skill.skillFamily != null)
                         foreach (SkillFamily.Variant var in skill.skillFamily.variants)
@@ -451,9 +458,15 @@ namespace PlayableBuddy
                 R2API.Skins.AddSkinToCharacter(body, skdef);
                 R2API.Skins.AddSkinToCharacter(body, skdef2);
 
+                // Sounds
+
+                
+
+                // Body and Def
+
                 ContentAddition.AddBody(body);
 
-                ContentAddition.AddSurvivorDef(getdef());
+                ContentAddition.AddSurvivorDef(def);
 
                 foreach (KeyValuePair<string, string> token in localization)
                 {
