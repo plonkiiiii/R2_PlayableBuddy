@@ -79,7 +79,7 @@ namespace PlayableBuddy.Scripts.EStates
                 blastAttack.attackerFiltering = AttackerFiltering.NeverHitSelf;
                 blastAttack.crit = characterBody.RollCrit();
                 blastAttack.damageColorIndex = DamageColorIndex.Item;
-                blastAttack.damageType = DamageType.Generic;
+                blastAttack.damageType = DamageType.Generic | DamageType.Stun1s;
                 blastAttack.damageType.damageTypeExtended = DamageTypeExtended.Electrical;
                 blastAttack.falloffModel = BlastAttack.FalloffModel.None;
                 blastAttack.inflictor = base.gameObject;
