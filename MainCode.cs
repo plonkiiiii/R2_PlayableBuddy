@@ -16,7 +16,7 @@ using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using static PlayableBuddy.SMPluginInfo;
 using static PlayableBuddy.Scripts.Localization;
-using PlayableBuddy.Scripts.EntityStates;
+using PlayableBuddy.Scripts.EStates;
 
 namespace PlayableBuddy
 {
@@ -181,7 +181,7 @@ namespace PlayableBuddy
                 sdef4.attackSpeedBuffsRestockSpeed = false;
                 sdef4.autoHandleLuminousShot = true;
                 sdef4.baseMaxStock = 1;
-                sdef4.baseRechargeInterval = 30;
+                sdef4.baseRechargeInterval = 15;
                 sdef4.beginSkillCooldownOnSkillEnd = true;
                 sdef4.canceledFromSprinting = false;
                 sdef4.cancelSprintingOnActivation = false;

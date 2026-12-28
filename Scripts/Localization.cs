@@ -26,7 +26,7 @@ namespace PlayableBuddy.Scripts
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL", "Slam" },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL_DESC", "<style=cIsDamage>Stunning</style>. Slam onto the ground for <style=cIsDamage>1000% damage</style>." },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL_ALT", "Sacrifice" },
-            { "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL_ALT_DESC", "<style=cIsDamage>Stunning</style>. <style=cIsHealth>60% HP</style>. <style=cIsHealing>Non-fatal</style>. Gain <style=cIsHealing>50% barrier</style>, Refresh all Skills, Reduce Skill cooldowns by 60% for 10s, then <style=cIsHealth>Explode</style> and <style=cIsUtility>Stun</style> nearby enemies for <style=cIsDamage>2000% damage</style>." },
+            { "EVED_PLAYABLE_FRIENDUNIT_BODY_SPECIAL_ALT_DESC", "<style=cIsDamage>Stunning</style>. <style=cIsHealth>40% HP</style>. <style=cIsHealing>Non-fatal</style>. Gain <style=cIsHealing>50% barrier</style>, Refresh all Skills, then <style=cIsHealth>Explode</style> and <style=cIsUtility>Stun</style> nearby enemies for <style=cIsDamage>3000% damage</style>." },
         };
     }
 }
