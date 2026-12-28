@@ -243,6 +243,7 @@ namespace PlayableBuddy
                 ContentAddition.AddSkillDef(sdef2);
                 ContentAddition.AddSkillDef(sdef2a);
                 ContentAddition.AddSkillDef(sdef3);
+                ContentAddition.AddSkillDef(sdef4);
 
                 ContentAddition.AddSkillFamily(sfam2);
                 ContentAddition.AddSkillFamily(sfam);
