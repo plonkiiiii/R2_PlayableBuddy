@@ -136,8 +136,8 @@ namespace PlayableBuddy.Scripts.EStates
                 if (NetworkServer.active && characterBody)
                 {
                     DamageInfo damage = new();
-                    float amount = (healthComponent.fullHealth * SacrificeSpecial.healthLoss);
-                    float hp = healthComponent.health;
+                    float amount = (healthComponent.fullHealth * SacrificeSpecial.healthLoss) + (healthComponent.fullShield * SacrificeSpecial.healthLoss);
+                    float hp = healthComponent.health + healthComponent.shield;
                     damage.damage = (hp - amount) <= 1f ? (hp - 1f) : amount;
                     damage.damageType = new();
                     damage.damageType.damageTypeExtended |= DamageTypeExtended.BypassDamageCalculations;
