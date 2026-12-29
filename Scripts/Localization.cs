@@ -9,7 +9,11 @@ namespace PlayableBuddy.Scripts
         public static Dictionary<string, string> localization = new()
         {
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_NAME", "Best Buddy"},
-            { "EVED_PLAYABLE_FRIENDUNIT_BODY_DESCRIPTION", "Agile melee survivor that rams itself into enemies." },
+            { "EVED_PLAYABLE_FRIENDUNIT_BODY_DESCRIPTION", "Agile melee survivor that rams itself into enemies." +
+                "<style=cSub>\r\n\r\n< ! > Charge has a high burst damage output, but is strictly melee and can get interrupted by hitting large enemies." +
+                "\r\n\r\n< ! > Invalidate can be a great tool for dispatching groups of monsters and interrupting attacks, but it needs to be charged to reach it's full damage potential, leaving you vulnerable to attack." +
+                "\r\n\r\n< ! > Electric probe can help protect against flying enemies, but consider its placement carefully, as it is stationary, unlike you." +
+                "\r\n\r\n< ! > Slam can be used in quick succession following other skills, which makes it a great combo tool. Additionally, it nullifies fall damage while active." },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_OUTRO_FLAVOUR", "...and so he left, in search of a friend." },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_OUTRO_FAIL", "...and so he vanished, having never found a buddy." },
             { "EVED_PLAYABLE_FRIENDUNIT_BODY_BOSS_SUB", "Lost Companion" },
