@@ -24,7 +24,7 @@ namespace PlayableBuddy
 {
     public static class SMPluginInfo
     {
-        public const string guid = "plonk.playableBuddy", modName = "Playable BestBuddy", ver = "0.0.7";
+        public const string guid = "plonk.playableBuddy", modName = "Playable BestBuddy", ver = "0.0.99";
     }
 
     [BepInDependency("com.bepis.r2api", BepInDependency.DependencyFlags.HardDependency)]

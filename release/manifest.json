@@ -1,7 +1,13 @@
 {
     "name": "Playable_Best_Buddy",
-    "version_number": "3.0.6",
-    "website_url": "https://discord.gg/6PP8NdjdbH",
-    "description": "You can play as best biuddy now yayyyyy yaYayayayayayayayayayyyyayyayay.",
-    "dependencies": [ "bbepis-BepInExPack-5.4.2121", "RiskofThunder-R2API_ContentManagement-1.0.11", "RiskofThunder-R2API_Core-5.3.0", "RiskofThunder-R2API_Skins-1.4.5" ]
+    "version_number": "1.0.0",
+    "website_url": "https://github.com/plonkiiiii/R2_PlayableBuddy",
+    "description": "DLC3 best buddy slightly reworked as a playable survivor",
+    "dependencies": [ "bbepis-BepInExPack-5.4.2122", 
+		"RiskofThunder-R2API_Core-5.3.0", 
+		"RiskofThunder-R2API_Skins-1.4.14", 
+		"RiskofThunder-R2API_ContentManagement-1.1.0",
+		"RiskofThunder-R2API_Language-1.1.0",
+		"RiskofThunder-R2API_Prefab-1.1.1"
+		 ]
 }
